@@ -5,7 +5,7 @@ import Link from 'next/link';
 import ArrowRight from '@/components/ArrowRight';
 import Breadcrumb from '@/components/Breadcrumb';
 import MobileActionBar from '@/components/MobileActionBar';
-import ShakenAvailabilityCalendar from '@/components/ShakenAvailabilityCalendar';
+import ShakenReserveEntry from '@/components/ShakenReserveEntry';
 import SiteFooter from '@/components/SiteFooter';
 import SiteHeader from '@/components/SiteHeader';
 import { readUrlParam, writeUrlParams } from '@/lib/urlState';
@@ -436,7 +436,7 @@ export default function ShakenPage() {
                                 </p>
 
                                 <div
-                                    className="animate-fade-in-up mt-9 flex flex-col gap-3 opacity-0 sm:flex-row"
+                                    className="animate-fade-in-up mt-9 flex flex-col gap-3 opacity-0 sm:items-start"
                                     style={{ animationDelay: '0.4s' }}
                                 >
                                     <a
@@ -446,6 +446,8 @@ export default function ShakenPage() {
                                         車検費用を見積もる
                                         <ArrowRight className="transition-transform duration-200 group-hover:translate-x-1" />
                                     </a>
+                                    {/* 予約の手段（電話・予約ページ）は2段目に隣同士で並べる */}
+                                    <div className="flex flex-col gap-3 sm:flex-row">
                                     <a
                                         href="tel:076-268-1788"
                                         className="group flex h-14 items-center justify-between gap-8 rounded-xl border border-gray-300 px-7 text-[15px] font-bold text-gray-900 transition-[background-color,border-color,transform] duration-200 hover:border-teal-700 hover:bg-gray-50 active:scale-[0.98]"
@@ -453,6 +455,15 @@ export default function ShakenPage() {
                                         電話で予約する
                                         <ArrowRight className="transition-transform duration-200 group-hover:translate-x-1" />
                                     </a>
+                                    {/* 車検の予約ページ（受け入れ状況カレンダー）への入口 */}
+                                    <Link
+                                        href="/shaken/reserve"
+                                        className="group flex h-14 items-center justify-between gap-8 rounded-xl border-2 border-teal-700 bg-mint-50 px-7 text-[15px] font-bold text-teal-800 transition-[background-color,transform] duration-200 hover:bg-mint-100 active:scale-[0.98]"
+                                    >
+                                        車検の予約はこちらから
+                                        <ArrowRight className="transition-transform duration-200 group-hover:translate-x-1" />
+                                    </Link>
+                                    </div>
                                 </div>
                             </div>
 
@@ -491,8 +502,8 @@ export default function ShakenPage() {
                     </div>
                 </section>
 
-                {/* 車検の受け入れ状況カレンダー（Googleスプレッドシート連動） */}
-                <ShakenAvailabilityCalendar />
+                {/* 車検の予約ページへの入口（今日から7日分の〇△×。カレンダー本体は /shaken/reserve） */}
+                <ShakenReserveEntry />
 
                 {/* 見積りセクション（車種と割引を選び、見積書として読む） */}
                 <section id="estimate" className="border-t border-gray-200 bg-gray-50 py-20 md:py-28">

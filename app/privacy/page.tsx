@@ -147,6 +147,12 @@ export default function PrivacyPage() {
                             </Item>
                             <Item>車種、車検のご希望日（LINEでの車検予約の場合）</Item>
                             <Item>
+                                LINEの利用者識別子・表示名（LINEでの点検・整備のご予約をご利用の場合）
+                            </Item>
+                            <Item>
+                                ご予約の日時・作業内容・お名前・お電話番号・車種・ナンバープレートの下4桁・ご連絡事項（LINEでの点検・整備のご予約の場合）
+                            </Item>
+                            <Item>
                                 サイトの閲覧履歴等（Cookie等を通じて自動的に取得される情報。第5項をご覧ください）
                             </Item>
                         </ul>
@@ -161,6 +167,7 @@ export default function PrivacyPage() {
                             </Item>
                             <Item>アフターサービス、法定点検・車検時期のご案内</Item>
                             <Item>車検のご予約の受付・確定のご連絡・前日のご案内</Item>
+                            <Item>点検・整備のご予約の受付・前日のご案内</Item>
                             <Item>採用選考および採用に関するご連絡</Item>
                             <Item>サイトの利用状況の分析によるサービス改善</Item>
                         </ul>

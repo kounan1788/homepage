@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * 車検の受け入れ状況カレンダー（/shaken に設置）。
+ * 車検の受け入れ状況カレンダー（車検の予約ページ /shaken/reserve に設置）。
  *
  * データは /api/shaken-availability から取得する（元はGoogleスプレッドシート）。
  * API に届かない場合も、休業日は×・それ以外は△で表示し、〇は出さない。
@@ -117,14 +117,22 @@ function isAvailabilityResponse(value: unknown): value is AvailabilityResponse {
     return !!v && Array.isArray(v.days) && typeof v.from === 'string' && typeof v.to === 'string';
 }
 
-export default function ShakenAvailabilityCalendar() {
+export default function ShakenAvailabilityCalendar({
+    alwaysOpen = false,
+}: {
+    /**
+     * true なら常に開いた状態で出す（予約ページ /shaken/reserve 用）。
+     * 見出しはページ側の h1 が担うため、欄の見出しと開閉ボタンは出さない。
+     */
+    alwaysOpen?: boolean;
+} = {}) {
     // 日本時間の今日。サーバーとブラウザで日付がずれないよう、マウント後に決める
     const [today, setToday] = useState<string | null>(null);
     const [data, setData] = useState<AvailabilityResponse | null>(null);
     const [view, setView] = useState<{ year: number; month: number } | null>(null);
     const [selected, setSelected] = useState<string | null>(null);
-    // 画面を占めすぎないよう、最初は閉じておきボタンで開く
-    const [open, setOpen] = useState(false);
+    // 画面を占めすぎないよう、最初は閉じておきボタンで開く（予約ページでは常に開く）
+    const [open, setOpen] = useState(alwaysOpen);
     const detailRef = useRef<HTMLDivElement>(null);
 
     // 開いたときに初めて読み込む（見ない人の分は API を呼ばない）
@@ -185,6 +193,8 @@ export default function ShakenAvailabilityCalendar() {
     return (
         <section id="availability" className="border-t border-gray-200 bg-white py-12 md:py-16">
             <div className="container">
+                {!alwaysOpen && (
+                <>
                 <header>
                     <hr className="u-road" aria-hidden="true" />
                     <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
@@ -217,10 +227,13 @@ export default function ShakenAvailabilityCalendar() {
                         <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                 </button>
+                </>
+                )}
 
                 {open && (
                     <div id="availability-panel">
-                        <p className="mt-6 text-base leading-relaxed text-gray-700">
+                        {/* 常に開く表示では上に見出しが無いため、上の余白を取らない */}
+                        <p className={`${alwaysOpen ? '' : 'mt-6 '}text-base leading-relaxed text-gray-700`}>
                             ご希望の日付を押すと、その日の受け入れ状況が表示されます。
                         </p>
 
