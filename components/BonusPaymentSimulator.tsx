@@ -2,7 +2,12 @@
 
 import { useState } from 'react';
 import { calcInterestReduction } from '@/lib/loanCalculator';
-import { ANNUAL_INTEREST_RATE, BONUS_INTERVAL_MONTHS, LOAN_PAYMENTS } from '@/lib/carPrices';
+import {
+    ANNUAL_INTEREST_RATE,
+    BONUS_INTERVAL_MONTHS,
+    BONUS_SIMULATOR_ENABLED,
+    LOAN_PAYMENTS,
+} from '@/lib/carPrices';
 
 interface BonusPaymentSimulatorProps {
     /** ローン計算に使う元金（円） */
@@ -26,6 +31,9 @@ export default function BonusPaymentSimulator({ principal }: BonusPaymentSimulat
     const [bonusPerTime, setBonusPerTime] = useState<number>(0);
 
     const interestReduction = calcInterestReduction(principal, bonusPerTime);
+
+    // 元金が仮の値の間は表示しない（lib/carPrices.ts の BONUS_SIMULATOR_ENABLED を参照）
+    if (!BONUS_SIMULATOR_ENABLED) return null;
 
     return (
         <section className="rounded-2xl border border-rule bg-white">

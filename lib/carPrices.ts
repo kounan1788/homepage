@@ -52,6 +52,13 @@ export const LOAN_PAYMENTS = 36;
 export const BONUS_INTERVAL_MONTHS = 6;
 
 /**
+ * 車種ページのボーナス払いシミュレーターを表示するか。
+ * 下の carLoanPrincipals が仮の値の間は、誤った試算を出さないよう false にしておく。
+ * 正確な元金に差し替えたら true に戻すこと。
+ */
+export const BONUS_SIMULATOR_ENABLED = false;
+
+/**
  * ローン計算に使う車種ごとの元金（円）。
  * TODO: 現在の値は各ページのグレードに対応する車両価格の概算サンプルです。
  *       正確な金額に手動で差し替えてください。

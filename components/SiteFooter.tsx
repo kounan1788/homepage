@@ -122,7 +122,7 @@ export default function SiteFooter() {
                         &copy; {new Date().getFullYear()} 株式会社港南自動車サービス All Rights
                         Reserved.
                     </p>
-                    <p className="u-label text-white/60">Kohnan Auto Service ／ Kanazawa</p>
+                    <p className="u-label text-white/60">Kounan Auto Service ／ Kanazawa</p>
                 </div>
             </div>
         </footer>

@@ -237,7 +237,8 @@ export default function CarloanPage() {
                         </header>
 
                         <div className="mt-12 grid gap-8 lg:grid-cols-12 lg:gap-10">
-                            <div className="lg:col-span-7">
+                            {/* min-w-0: グリッドの子は中身の最小幅まで広がるため、これが無いと表がスマホ幅を押し広げる */}
+                            <div className="min-w-0 lg:col-span-7">
                                 <div className="overflow-x-auto">
                                     <table className="w-full min-w-[26rem] overflow-hidden rounded-2xl border border-gray-200 bg-white text-left">
                                         <caption className="sr-only">

@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 };
 
 /** 最終改定日。内容を変更したらここも必ず更新すること */
-const LAST_UPDATED = '2026年9月19日';
+const LAST_UPDATED = '2026年12月3日';
 
 /**
  * 外部送信規律（電気通信事業法 第27条の12）に基づく公表事項。
@@ -33,6 +33,15 @@ const EXTERNAL_TRANSMISSIONS = [
         purpose: 'サイトの利用状況の分析・改善',
         data: '閲覧ページ、滞在時間、参照元、端末・ブラウザの種類、IPアドレス、Cookie識別子',
         optOut: 'https://tools.google.com/dlpage/gaoptout/',
+        policy: 'https://policies.google.com/privacy',
+    },
+    {
+        // app/layout.tsx で全ページに読み込んでいる書体（Zen Kaku Gothic New ほか）
+        name: 'Google Fonts',
+        provider: 'Google LLC',
+        purpose: 'サイトの文字を表示するための書体の配信',
+        data: 'IPアドレス、ブラウザ情報、閲覧ページのURL',
+        optOut: null,
         policy: 'https://policies.google.com/privacy',
     },
     {
@@ -58,6 +67,15 @@ const EXTERNAL_TRANSMISSIONS = [
         data: 'フォームに入力された氏名・メールアドレス・電話番号・ナンバープレートの番号・お問い合わせ内容',
         optOut: null,
         policy: 'https://resend.com/legal/privacy-policy',
+    },
+    {
+        // LINEでの車検予約・点検整備予約・満了日お知らせの各ページで LIFF SDK が動作する
+        name: 'LINE（LIFF）',
+        provider: 'LINEヤフー株式会社',
+        purpose: 'LINEでの車検予約・点検整備のご予約・車検満了日のお知らせにおける本人確認',
+        data: 'LINEの利用者識別子・表示名、IPアドレス、端末・ブラウザの種類、閲覧ページのURL',
+        optOut: null,
+        policy: 'https://www.lycorp.co.jp/ja/company/privacypolicy/',
     },
 ];
 
@@ -330,7 +348,7 @@ export default function PrivacyPage() {
                         &copy; {new Date().getFullYear()} 株式会社港南自動車サービス All Rights
                         Reserved.
                     </p>
-                    <p className="u-label text-white/60">Kohnan Auto Service ／ Kanazawa</p>
+                    <p className="u-label text-white/60">Kounan Auto Service ／ Kanazawa</p>
                 </div>
             </footer>
         </div>

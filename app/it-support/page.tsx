@@ -633,7 +633,7 @@ export default function ITSupportPage() {
                         <span className="hidden md:inline">|</span>
                         <span>TEL: 076-268-1788</span>
                         <span className="hidden md:inline">|</span>
-                        <span>定休日: 第2土曜・日祝・GW・お盆・年末年始</span>
+                        <span>定休日: 日曜・祝日／土曜は月により異なります</span>
                     </div>
                     <div className="text-slate-600 text-xs">
                         &copy; {new Date().getFullYear()} KOUNAN AUTO SERVICE INC.

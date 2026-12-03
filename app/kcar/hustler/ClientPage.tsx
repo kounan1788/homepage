@@ -310,7 +310,7 @@ export default function Page() {
                     <dl className="grid grid-cols-2 sm:grid-cols-4">
                         {[
                             { label: '頭金', value: 'なし' },
-                            { label: 'ボーナス払い', value: '任意' },
+                            { label: 'ボーナス払い', value: 'なし' },
                             { label: '車検費用', value: '込み' },
                             { label: '傷の保証', value: '1年間' },
                         ].map((item, index) => (

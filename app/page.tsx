@@ -749,7 +749,7 @@ export default function Page() {
                                 tagline: '本格派4WD',
                                 image: '/cars/jimny.jpg',
                                 alt: '金沢市で人気のスズキ・ジムニー｜港南自動車サービス取扱車種',
-                                body: 'ハスラー、スイフト、ワゴンRなど。金沢の雪道にも強い確かな足回り。',
+                                body: 'ジムニー、ハスラー、スイフトなど。金沢の雪道にも強い確かな足回り。',
                             },
                             {
                                 maker: '三菱',
@@ -765,7 +765,7 @@ export default function Page() {
                                 tagline: '上級ミニバン',
                                 image: '/cars/alphard.jpg',
                                 alt: 'トヨタ・アルファード｜金沢市の港南自動車サービスで高級ミニバンの購入・整備も対応',
-                                body: 'ハリアー、アルファードなど。長く乗るほど価値の伝わる一台を。',
+                                body: 'アルファード、ハリアーなど。長く乗るほど価値の伝わる一台を。',
                             },
                         ].map((car) => (
                             <article key={car.maker} className="group overflow-hidden rounded-2xl border border-gray-200 bg-white transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-lg">
@@ -1784,7 +1784,7 @@ export default function Page() {
                             &copy; {new Date().getFullYear()} 株式会社港南自動車サービス All Rights
                             Reserved.
                         </p>
-                        <p className="u-label text-white/60">Kohnan Auto Service ／ Kanazawa</p>
+                        <p className="u-label text-white/60">Kounan Auto Service ／ Kanazawa</p>
                     </div>
                 </div>
             </footer>
