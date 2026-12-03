@@ -51,30 +51,53 @@ const steps = [
     },
 ];
 
+/**
+ * LINEアプリ内で開かれたかどうかを、最初の描画より前に html へ書き込むスクリプト。
+ *
+ * LIFFのSDKで判定すると liff.init() の完了を待つことになり、
+ * ヘッダーや固定バーが一瞬見えてから消える（本文も上にずれる）ため、
+ * HTMLの解析中に走るこのスクリプトで、UAを見て先に決めてしまう。
+ * LINEのアプリ内ブラウザのUAには "Line/14.9.0" のようにバージョンが入る。
+ *
+ * サーバーが出すHTMLは共通UIを含んだままなので、クローラーからの見え方は変わらない。
+ * サイト内からクライアント遷移で来た場合は走らないが、
+ * LINEからは毎回読み込み直しになるため実用上の問題はない。
+ */
+const IN_LINE_APP_SCRIPT = `try{if(/\\bline\\/\\d/i.test(navigator.userAgent)){document.documentElement.dataset.inLineApp='true'}}catch(e){}`;
+
 export default function Page() {
     return (
         <div className="min-h-dvh bg-white text-gray-900">
-            <SiteHeader
-                currentPath="/shaken-reminder"
-                logoAlt="港南自動車サービス｜石川県金沢市の車検・自動車整備"
-            />
+            <script dangerouslySetInnerHTML={{ __html: IN_LINE_APP_SCRIPT }} />
 
-            <main id="main" tabIndex={-1} className="pt-16 md:pt-20">
-                {/* パンくずリスト（BreadcrumbList 構造化データもここが出力する） */}
-                <Breadcrumb
-                    items={[
-                        { name: 'ホーム', href: '/' },
-                        { name: '車検', href: '/shaken' },
-                        { name: '車検満了日のLINEお知らせ', href: '/shaken-reminder' },
-                    ]}
+            <div className="hide-in-line-app">
+                <SiteHeader
+                    currentPath="/shaken-reminder"
+                    logoAlt="港南自動車サービス｜石川県金沢市の車検・自動車整備"
                 />
+            </div>
 
-                {/* Hero：説明はサーバー側で描画する（クローラーが本文を取得できるようにするため） */}
-                <section className="bg-white pb-14 pt-6 md:pb-16 md:pt-8">
+            <main id="main" tabIndex={-1} className="pad-for-header pt-16 md:pt-20">
+                {/* パンくずリスト（BreadcrumbList 構造化データもここが出力する）。
+                    LINE内では表示だけ隠す。構造化データは script なので、隠しても出力は残る */}
+                <div className="hide-in-line-app">
+                    <Breadcrumb
+                        items={[
+                            { name: 'ホーム', href: '/' },
+                            { name: '車検', href: '/shaken' },
+                            { name: '車検満了日のLINEお知らせ', href: '/shaken-reminder' },
+                        ]}
+                    />
+                </div>
+
+                {/* Hero：見出し・要点・入力欄を1画面に収める。
+                    リッチメニューから来た方は登録する気で開いているので、説明より先に入力欄を出す。
+                    詳しい説明はこの下のセクションに置くが、サーバー側で描画している点は変わらない */}
+                <section className="bg-white pb-12 pt-6 md:pb-16 md:pt-8">
                     <div className="container">
                         <hr className="u-road" aria-hidden="true" />
 
-                        <div className="mt-8 max-w-3xl">
+                        <div className="mt-8 max-w-2xl">
                             <p className="flex items-center gap-4 text-xs text-gray-600 md:text-sm">
                                 <span className="h-px w-10 bg-teal-700" aria-hidden="true" />
                                 <span>車検満了日リマインダー（無料）</span>
@@ -83,19 +106,20 @@ export default function Page() {
                             <h1 className="mt-6 text-[30px] font-bold leading-[1.35] tracking-ja text-gray-900 md:text-[44px]">
                                 車検の満了日を
                                 <br className="md:hidden" />
-                                <span className="text-teal-700">LINE</span>でお知らせします
+                                {/* 「LINE／でお知らせします」と割れると読みにくいので、ひと続きで折り返す */}
+                                <span className="whitespace-nowrap">LINEでお知らせします</span>
                             </h1>
 
-                            <p className="mt-8 text-[15px] leading-loose text-gray-600 md:text-base">
-                                「気づいたら車検が切れていた」を防ぐための無料のサービスです。車検満了日をご登録いただくと、
-                                <strong className="font-bold text-gray-900">満了日の2ヶ月前に当社の公式LINEへ通知</strong>
-                                が届きます。車検が切れた公道の走行は法律で禁じられていますので、余裕のあるうちにご準備ください。
-                            </p>
-                            <p className="mt-4 text-[15px] leading-loose text-gray-600 md:text-base">
-                                通知が届いたタイミングでご予約いただくと、
+                            <p className="mt-6 text-[15px] leading-loose text-gray-600 md:text-base">
+                                満了日の2ヶ月前に、当社の公式LINEへ通知が届きます。そのままご予約いただくと
                                 <strong className="font-bold text-gray-900">早期予約割引 2,200円</strong>
-                                （満了日の2ヶ月前までのご予約）が適用されます。通知を受け取ってそのままご予約いただければ、割引の条件を逃しません。
+                                の対象です。
                             </p>
+                        </div>
+
+                        {/* 登録フォーム（LIFF）。ここだけクライアント側で読み込む */}
+                        <div className="mt-10 max-w-xl">
+                            <ReminderFormLoader />
                         </div>
                     </div>
                 </section>
@@ -107,6 +131,10 @@ export default function Page() {
                         <h2 className="mt-4 text-[24px] font-bold leading-tight text-gray-900 md:text-[30px]">
                             登録するとどうなるか
                         </h2>
+
+                        <p className="mt-5 max-w-2xl text-[15px] leading-loose text-gray-600 md:text-base">
+                            「気づいたら車検が切れていた」を防ぐための無料のサービスです。車検が切れた公道の走行は法律で禁じられていますので、満了日の2ヶ月前にお知らせし、余裕のあるうちにご準備いただけるようにしています。早期予約割引は満了日の2ヶ月前までのご予約が条件ですので、通知を受け取ってそのままご予約いただければ、条件を逃しません。
+                        </p>
 
                         <ol className="mt-10 grid gap-6 md:grid-cols-3">
                             {steps.map((item) => (
@@ -133,27 +161,8 @@ export default function Page() {
                     </div>
                 </section>
 
-                {/* 登録フォーム（LIFF）。ここだけクライアント側で読み込む */}
-                <section className="border-t border-gray-200 bg-white py-16 md:py-20">
-                    <div className="container">
-                        <div className="max-w-2xl">
-                            <span className="u-label">Registration</span>
-                            <h2 className="mt-4 text-[24px] font-bold leading-tight text-gray-900 md:text-[30px]">
-                                満了日を登録する
-                            </h2>
-                            <p className="mt-4 text-sm leading-loose text-gray-600">
-                                ご入力は3項目だけです。お車の点検・修理の履歴と照らし合わせるため、車種とナンバーもお聞きしていますが、どちらも任意です。
-                            </p>
-
-                            <div className="mt-10">
-                                <ReminderFormLoader />
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
                 {/* 車検ページへの内部リンク */}
-                <section className="border-t border-gray-200 bg-gray-50 py-16 md:py-20">
+                <section className="border-t border-gray-200 bg-white py-16 md:py-20">
                     <div className="container">
                         <div className="max-w-2xl">
                             <h2 className="text-[22px] font-bold leading-tight text-gray-900 md:text-[26px]">
@@ -212,10 +221,12 @@ export default function Page() {
                 </section>
             </main>
 
-            <SiteFooter />
+            <div className="hide-in-line-app">
+                <SiteFooter />
 
-            {/* スマホ用の電話・LINE固定バー */}
-            <MobileActionBar />
+                {/* スマホ用の電話・LINE固定バー */}
+                <MobileActionBar />
+            </div>
         </div>
     );
 }

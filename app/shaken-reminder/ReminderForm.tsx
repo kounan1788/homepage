@@ -244,31 +244,8 @@ export default function ReminderForm() {
 
     return (
         <form onSubmit={handleSubmit} className="relative grid gap-6">
-            <div className="space-y-2">
-                <label
-                    className="flex items-center gap-2 text-sm font-bold text-gray-900"
-                    htmlFor="reminder-name"
-                >
-                    お名前
-                    <span className="u-chip bg-red-50 py-1 text-red-700">必須</span>
-                </label>
-                <input
-                    className={inputClass}
-                    id="reminder-name"
-                    name="name"
-                    type="text"
-                    autoComplete="name"
-                    maxLength={100}
-                    value={name}
-                    onChange={(event) => setName(event.target.value)}
-                    required
-                    disabled={isDone}
-                />
-                <p className="text-xs leading-relaxed text-gray-500">
-                    LINEのお名前を初期値にしています。お知らせの宛名になりますので、必要に応じて書き換えてください。
-                </p>
-            </div>
-
+            {/* 満了日を最初に置く。このフォームで本当に必要なのはこの1項目で、
+                お名前はLINEの表示名が入った状態で届くため、先頭に置くと入力が始まらない */}
             <div className="space-y-2">
                 <label
                     className="flex items-center gap-2 text-sm font-bold text-gray-900"
@@ -292,6 +269,31 @@ export default function ReminderForm() {
                 />
                 <p id="reminder-expiry-help" className="text-xs leading-relaxed text-gray-500">
                     車検証に記載された「有効期間の満了する日」を、記載どおりにご入力ください。フロントガラスの車検シールにも年月が書かれています。
+                </p>
+            </div>
+
+            <div className="space-y-2">
+                <label
+                    className="flex items-center gap-2 text-sm font-bold text-gray-900"
+                    htmlFor="reminder-name"
+                >
+                    お名前
+                    <span className="u-chip bg-red-50 py-1 text-red-700">必須</span>
+                </label>
+                <input
+                    className={inputClass}
+                    id="reminder-name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    maxLength={100}
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                    required
+                    disabled={isDone}
+                />
+                <p className="text-xs leading-relaxed text-gray-500">
+                    LINEのお名前を初期値にしています。お知らせの宛名になりますので、必要に応じて書き換えてください。
                 </p>
             </div>
 

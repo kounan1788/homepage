@@ -203,3 +203,19 @@
         scroll-behavior: auto !important;
     }
 }
+
+/* LINEアプリ内（LIFF）で開かれたページで、サイト共通の導線を隠すための指定。
+   小さなウィンドウで登録だけを済ませてもらいたいので、
+   他ページへ移動するヘッダー・パンくず・フッターや、
+   LINEの中にいる人には意味のない「LINEで予約」バーはかえって邪魔になる。
+
+   判定は各ページ先頭のスクリプトが html の data-in-line-app に書き込む。
+   サーバーが出すHTMLには共通UIが入ったままなので、検索エンジンからの見え方は変わらない。 */
+html[data-in-line-app='true'] .hide-in-line-app {
+    display: none;
+}
+
+/* 固定ヘッダーを隠したぶん、本文を画面の上端から始める */
+html[data-in-line-app='true'] .pad-for-header {
+    padding-top: 0;
+}
