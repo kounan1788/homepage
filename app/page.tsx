@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import Script from 'next/script';
+import { sendGAEvent } from '@next/third-parties/google';
 import { sendEmail } from '@/app/actions/sendEmail';
 import MobileActionBar from '@/components/MobileActionBar';
 import { navItems } from '@/lib/siteNav';
@@ -173,6 +174,12 @@ export default function Page() {
             const result = await sendEmail(formData);
 
             if (result.success) {
+                // 送信できた問い合わせをGAへ記録する。氏名・連絡先などの個人情報は送らず、種類と経路だけにする
+                // （from_quote: 車種ページなど他ページから内容を引き継いで送ったか）
+                sendGAEvent('event', 'generate_lead', {
+                    form_category: formData.category,
+                    from_quote: handoff ? 'yes' : 'no',
+                });
                 setSubmitStatus({
                     type: 'success',
                     message: '送信しました。営業日中に担当者よりご返信します。',

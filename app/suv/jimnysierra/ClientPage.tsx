@@ -4,6 +4,9 @@ import { useState, useMemo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import CarGuide from '@/components/CarGuide';
+import CarCallButtons from '@/components/CarCallButtons';
+import RelatedCars from '@/components/RelatedCars';
+import SiteHeader from '@/components/SiteHeader';
 import { carBasePrices, carLoanPrincipals } from '@/lib/carPrices';
 import BonusPaymentSimulator from '@/components/BonusPaymentSimulator';
 import { buildContactUrl } from '@/lib/contactHandoff';
@@ -110,9 +113,11 @@ export default function Page() {
     }, [options]);
 
     return (
-        <div className="min-h-dvh bg-paper">
+        <div className="min-h-dvh bg-paper pt-16 md:pt-20">
+            <SiteHeader currentPath="/suv/jimnysierra" logoAlt="港南自動車サービス｜石川県金沢市の車検・自動車整備・新車販売" />
+
             {/* 票の表題 */}
-            <header className="bg-teal-900 text-white">
+            <div className="bg-teal-900 text-white">
                 <div className="mx-auto max-w-5xl px-4 py-8 md:px-8">
                     {/* パンくずリスト（構造化データは page.tsx 側で出力済み） */}
                     <nav aria-label="パンくずリスト" className="mb-4">
@@ -147,7 +152,7 @@ export default function Page() {
                         </Link>
                     </div>
                 </div>
-            </header>
+            </div>
 
             <main id="main" tabIndex={-1} className="mx-auto max-w-5xl px-4 pb-32 pt-8 md:px-8">
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -326,6 +331,9 @@ export default function Page() {
                 {/* 車種ごとの固有の説明（lib/carGuides.ts） */}
                 <CarGuide route="/suv/jimnysierra" />
 
+                {/* 同じカテゴリの他の車種へ（検索から直接来た方の比較用） */}
+                <RelatedCars route="/suv/jimnysierra" />
+
                 <hr className="u-road my-10 border-0" />
 
                 <div className="text-center text-sm leading-relaxed text-gray-500">
@@ -342,7 +350,7 @@ export default function Page() {
                         <div className="font-bold text-gray-800">スズキ ジムニーシエラ</div>
                         <div className="text-sm text-gray-500">JC ／ 4WD ／ 1,500cc</div>
                     </div>
-                    <div className="flex w-full items-center justify-between gap-4 md:w-auto md:justify-end">
+                    <div className="flex w-full items-center justify-between gap-3 md:w-auto md:justify-end md:gap-4">
                         <div className="text-right">
                             <div className="text-xs text-gray-500">月々のお支払い</div>
                             <div className="u-num text-2xl font-bold text-teal-700 md:text-3xl">
@@ -350,12 +358,15 @@ export default function Page() {
                                 <span className="ml-1 font-sans text-sm font-normal text-gray-600">円</span>
                             </div>
                         </div>
-                        <Link
-                            href={contactUrl}
-                            className="rounded-xl bg-teal-700 px-6 py-3 font-bold text-white transition-[background-color,transform] duration-200 hover:bg-teal-600 active:scale-[0.98]"
-                        >
-                            相談する
-                        </Link>
+                        <div className="flex items-center gap-2">
+                            <CarCallButtons />
+                            <Link
+                                href={contactUrl}
+                                className="flex h-12 items-center whitespace-nowrap rounded-xl bg-teal-700 px-4 font-bold text-white transition-[background-color,transform] duration-200 hover:bg-teal-600 active:scale-[0.98] md:px-6"
+                            >
+                                相談する
+                            </Link>
+                        </div>
                     </div>
                 </div>
             </div>

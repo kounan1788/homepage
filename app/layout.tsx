@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import ServiceChat from '@/components/ServiceChat';
+import ContactClickTracker from '@/components/ContactClickTracker';
 import { ogImage } from '@/lib/imageSize';
 import './globals.css';
 import { GoogleAnalytics } from '@next/third-parties/google';
@@ -224,6 +225,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                 {/* サービス案内のチャットボット。全ページ共通で右下に常駐する
                     （自動車以外のページでは components/ServiceChat.tsx 側で出さない） */}
                 <ServiceChat />
+                {/* 電話・LINEリンクのクリックをGAへ送る（表示はしない） */}
+                <ContactClickTracker />
             </body>
             <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID ?? ''} />
         </html>
