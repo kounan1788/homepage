@@ -141,6 +141,7 @@ function monthlyReport() {
         '前日のお知らせの送信数（' + prev + '）',
         [
             prev + ' に送った点検・整備予約の前日のお知らせは ' + count + ' 件です。',
+            '12ヶ月点検のお知らせは ' + countInspectionSent_(prev) + ' 件です。',
             '',
             '車検のお知らせのレポートとは別です。LINEの無料送信数は両方を合わせて見てください。',
         ].join('\n')

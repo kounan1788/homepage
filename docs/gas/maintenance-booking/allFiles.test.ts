@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadGas } from './loadGas';
 
 /** GASプロジェクトを構成する .gs（読み込む順） */
-const FILES = ['rules.gs', 'messages.gs', 'main.gs', 'setup.gs', 'warnings.gs', 'notify.gs'];
+const FILES = ['rules.gs', 'messages.gs', 'main.gs', 'setup.gs', 'warnings.gs', 'notify.gs', 'inspection.gs'];
 
 const SECRET = 'test-secret';
 const USER_ID = 'U0123456789abcdef0123456789abcdef';
@@ -49,8 +49,13 @@ function makeSheet(rows: unknown[][]) {
                     });
                     return this;
                 },
+                // 入力規則は中身を確かめないので、呼べるだけにする
+                setDataValidation() {
+                    return this;
+                },
             };
         },
+        setFrozenRows: () => {},
     };
 }
 
@@ -105,7 +110,7 @@ function makeFakes() {
 describe('GASプロジェクト全体', () => {
     it('全ファイルを1つのコンテキストに読み込める（構文エラー・同名の宣言がない）', () => {
         const gas = loadGas(FILES);
-        for (const name of ['doPost', 'setupSheets', 'onOpen', 'handleEdit', 'refreshAllWarnings', 'dailyNotice', 'monthlyReport', 'installTriggers']) {
+        for (const name of ['doPost', 'setupSheets', 'onOpen', 'handleEdit', 'refreshAllWarnings', 'dailyNotice', 'monthlyReport', 'installTriggers', 'inspectionNotice', 'setupInspectionNotice']) {
             expect(typeof gas[name]).toBe('function');
         }
     });
@@ -455,5 +460,131 @@ describe('warnings.gs handleEdit', () => {
         } finally {
             vi.useRealTimers();
         }
+    });
+});
+
+describe('inspection.gs 12ヶ月点検のお知らせ', () => {
+    const REMINDER_ID = 'reminder-spreadsheet-id';
+    /** 車検リマインダーの registrations シートの見出し（reminder.gs の HEADERS と同じ並び） */
+    const REMINDER_HEADERS = ['登録日時', '満了日', '氏名', 'LINE userId', '車種', 'ナンバー下4桁', '流入元', '通知予定日', '最終通知日時', '送信結果', '備考', '次回間隔（年）'];
+    const LOG_HEADERS = ['送信日時', 'LINE userId', 'お名前', '点検の時期', '結果'];
+
+    let fakes: ReturnType<typeof makeFakes>;
+    let gas: Record<string, any>;
+    let openById: ReturnType<typeof vi.fn>;
+
+    beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-05-10T01:00:00Z')); // JST 5/10 10:00
+        fakes = makeFakes();
+        fakes.props.LINE_CHANNEL_ACCESS_TOKEN = 'tok';
+        fakes.props.REMINDER_SPREADSHEET_ID = REMINDER_ID;
+        fakes.sheets['点検のお知らせ'] = makeSheet([LOG_HEADERS]);
+        // 満了日 2027-06-01・2年ごと → 点検の時期 2026-06-01、5/2〜5/31 が送る期間
+        const row = ['', '2027-06-01', '山田 太郎', USER_ID, 'プリウス', '0123', '', '2027-04-02', '', '', '', ''];
+        // 車検リマインダーのシートは読むだけ。書き込みのメソッドを持たせないので、書こうとすればテストが落ちる
+        const registrations = { getDataRange: () => ({ getValues: () => [REMINDER_HEADERS, row] }) };
+        openById = vi.fn(() => ({ getSheetByName: (name: string) => (name === 'registrations' ? registrations : null) }));
+        (fakes.globals.SpreadsheetApp as Record<string, unknown>).openById = openById;
+        gas = loadGas(FILES, fakes.globals);
+    });
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+    const setMode = (mode: string) => fakes.sheets['設定'].data.push(['12ヶ月点検のお知らせ', mode, '']);
+    const logRows = () => fakes.sheets['点検のお知らせ'].data.slice(1);
+
+    it('設定に「12ヶ月点検のお知らせ」の行が無ければ、何もしない', () => {
+        gas.inspectionNotice();
+        expect(openById).not.toHaveBeenCalled();
+        expect(fakes.fetch).not.toHaveBeenCalled();
+        expect(fakes.sendEmail).not.toHaveBeenCalled();
+    });
+
+    it('試運転：店舗へ文面つきの一覧を1通メールし、記録に 試運転 と書く。同じ方は翌日以降のメールに載せない', () => {
+        setMode('試運転');
+        gas.inspectionNotice();
+        expect(openById).toHaveBeenCalledWith(REMINDER_ID);
+        expect(fakes.fetch).not.toHaveBeenCalled();
+        expect(fakes.sendEmail).toHaveBeenCalledTimes(1);
+        expect(fakes.sendEmail.mock.calls[0][2]).toContain('山田 太郎様');
+        expect(logRows()).toHaveLength(1);
+        expect(logRows()[0][1]).toBe(USER_ID);
+        expect(logRows()[0][4]).toBe('試運転');
+        gas.inspectionNotice();
+        expect(fakes.sendEmail).toHaveBeenCalledTimes(1);
+    });
+
+    it('送信する：試運転で一覧に載せた方にも1回だけ送り、記録に 送信済 と書く（2回目は送らない）', () => {
+        setMode('試運転');
+        gas.inspectionNotice();
+        fakes.sheets['設定'].data.pop();
+        setMode('送信する');
+        gas.inspectionNotice();
+        expect(fakes.fetch).toHaveBeenCalledTimes(1);
+        const [url, opts] = fakes.fetch.mock.calls[0] as [string, { headers: { Authorization: string }; payload: string }];
+        expect(url).toBe('https://api.line.me/v2/bot/message/push');
+        expect(opts.headers.Authorization).toBe('Bearer tok');
+        const payload = JSON.parse(opts.payload);
+        expect(payload.to).toBe(USER_ID);
+        expect(payload.messages[0].text).toContain('2026年6月ごろ');
+        expect(logRows()[1][4]).toBe('送信済');
+        expect(logRows()[1][0]).toBeInstanceOf(Date);
+        gas.inspectionNotice();
+        expect(fakes.fetch).toHaveBeenCalledTimes(1);
+    });
+
+    it('送信失敗：記録に HTTP コードを書いて店舗へ1通メールし、翌日に送り直さない', () => {
+        setMode('送信する');
+        fakes.fetch.mockReturnValue({ getResponseCode: () => 400 });
+        gas.inspectionNotice();
+        expect(logRows()[0][4]).toBe('失敗：HTTP 400');
+        expect(fakes.sendEmail).toHaveBeenCalledTimes(1);
+        gas.inspectionNotice();
+        expect(fakes.fetch).toHaveBeenCalledTimes(1);
+    });
+
+    it('REMINDER_SPREADSHEET_ID が無ければ、送らずに店舗へ知らせる', () => {
+        setMode('送信する');
+        delete fakes.props.REMINDER_SPREADSHEET_ID;
+        gas.inspectionNotice();
+        expect(fakes.fetch).not.toHaveBeenCalled();
+        expect(fakes.sendEmail).toHaveBeenCalledTimes(1);
+        expect(fakes.sendEmail.mock.calls[0][2]).toContain('REMINDER_SPREADSHEET_ID');
+    });
+
+    it('LINE_CHANNEL_ACCESS_TOKEN が無ければ、送らず記録も書かずに店舗へ知らせる', () => {
+        setMode('送信する');
+        delete fakes.props.LINE_CHANNEL_ACCESS_TOKEN;
+        gas.inspectionNotice();
+        expect(fakes.fetch).not.toHaveBeenCalled();
+        expect(logRows()).toHaveLength(0);
+        expect(fakes.sendEmail).toHaveBeenCalledTimes(1);
+    });
+
+    it('setupInspectionNotice：記録のシートと設定の行（試運転）を作る。2回実行しても増えない', () => {
+        delete (fakes.sheets as Record<string, unknown>)['点検のお知らせ'];
+        const ss = fakes.globals.SpreadsheetApp.getActiveSpreadsheet() as Record<string, unknown>;
+        ss.insertSheet = (name: string) => (fakes.sheets[name as keyof typeof fakes.sheets] = makeSheet([]));
+        const builder: Record<string, unknown> = {};
+        for (const m of ['requireValueInList', 'setAllowInvalid', 'build']) builder[m] = () => builder;
+        // 代用品は参照で共有しているので、読み込み済みの gas からもこの差し替えが見える
+        (fakes.globals.SpreadsheetApp as Record<string, unknown>).newDataValidation = () => builder;
+        gas.setupInspectionNotice();
+        gas.setupInspectionNotice();
+        expect(fakes.sheets['点検のお知らせ'].data).toEqual([LOG_HEADERS]);
+        expect(fakes.sheets['設定'].data.filter((r) => r[0] === '12ヶ月点検のお知らせ')).toEqual([['12ヶ月点検のお知らせ', '試運転', '']]);
+    });
+
+    it('monthlyReport：前月に送った12ヶ月点検のお知らせの件数も載せる（試運転・失敗は数えない）', () => {
+        vi.setSystemTime(new Date('2026-06-01T00:00:00Z')); // JST 6/1 9:00
+        fakes.sheets['点検のお知らせ'].data.push(
+            [new Date(2026, 4, 10, 10), USER_ID, '山田 太郎', '2026-06-01', '送信済'],
+            [new Date(2026, 4, 11, 10), USER_ID, '山田 太郎', '2026-06-02', '試運転'],
+            [new Date(2026, 4, 12, 10), USER_ID, '山田 太郎', '2026-06-03', '失敗：HTTP 400'],
+            [new Date(2026, 3, 30, 10), USER_ID, '山田 太郎', '2026-05-20', '送信済'],
+        );
+        gas.monthlyReport();
+        expect(fakes.sendEmail.mock.calls[0][2]).toContain('12ヶ月点検のお知らせは 1 件');
     });
 });

@@ -376,10 +376,10 @@ function onOpen() {
 
 /**
  * トリガーを作り直す（手動で1回実行する）。
- * 既存の handleEdit・dailyNotice・monthlyReport のトリガーを消してから作る。
+ * 既存の handleEdit・dailyNotice・monthlyReport・inspectionNotice のトリガーを消してから作る。
  */
 function installTriggers() {
-    const handlers = ['handleEdit', 'dailyNotice', 'monthlyReport'];
+    const handlers = ['handleEdit', 'dailyNotice', 'monthlyReport', 'inspectionNotice'];
     const existing = ScriptApp.getProjectTriggers();
     for (let i = 0; i < existing.length; i++) {
         if (handlers.indexOf(existing[i].getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(existing[i]);
@@ -387,4 +387,6 @@ function installTriggers() {
     ScriptApp.newTrigger('handleEdit').forSpreadsheet(SpreadsheetApp.getActiveSpreadsheet()).onEdit().create();
     ScriptApp.newTrigger('dailyNotice').timeBased().everyDays(1).atHour(17).create();
     ScriptApp.newTrigger('monthlyReport').timeBased().onMonthDay(1).atHour(9).create();
+    // 12ヶ月点検のお知らせ。車検リマインダー（9時台）と前日のお知らせ（17時台）と重ならない時間にする
+    ScriptApp.newTrigger('inspectionNotice').timeBased().everyDays(1).atHour(10).create();
 }
