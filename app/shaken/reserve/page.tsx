@@ -8,7 +8,7 @@ import { ogImage } from '@/lib/imageSize';
 
 export const metadata: Metadata = {
     // 共通テンプレートを付けない完全なtitle（社名の二重表示を防ぐ）
-    title: { absolute: '車検のご予約｜受け入れ状況カレンダー｜港南自動車サービス（金沢市）' },
+    title: { absolute: '車検・12ヶ月点検のご予約｜受け入れ状況カレンダー｜港南自動車サービス（金沢市）' },
     description:
         '金沢市の港南自動車サービスの車検予約ページです。受け入れ状況カレンダーで〇の日を選び、LINEまたはお電話でご予約いただけます。完全予約制・1日限定3台。',
     // 親の app/shaken/layout.tsx の canonical（/shaken）を上書きする
@@ -16,14 +16,14 @@ export const metadata: Metadata = {
         canonical: '/shaken/reserve',
     },
     openGraph: {
-        title: '車検のご予約｜港南自動車サービス（金沢市）',
+        title: '車検・12ヶ月点検のご予約｜港南自動車サービス（金沢市）',
         description:
             '受け入れ状況カレンダーで〇の日を選び、LINEまたはお電話でご予約いただけます。完全予約制・1日限定3台。',
         url: 'https://www.kounan-auto.jp/shaken/reserve',
         type: 'website',
         locale: 'ja_JP',
         siteName: '株式会社港南自動車サービス',
-        images: ogImage('/og-image.jpg', '車検のご予約｜港南自動車サービス'),
+        images: ogImage('/og-image.jpg', '車検・12ヶ月点検のご予約｜港南自動車サービス'),
     },
 };
 
@@ -44,7 +44,7 @@ export default function Page() {
                     items={[
                         { name: 'ホーム', href: '/' },
                         { name: '車検', href: '/shaken' },
-                        { name: '車検のご予約', href: '/shaken/reserve' },
+                        { name: '車検・12ヶ月点検のご予約', href: '/shaken/reserve' },
                     ]}
                 />
 
@@ -56,7 +56,7 @@ export default function Page() {
                         <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-12">
                             <div className="lg:col-span-6">
                                 <h1 className="text-[30px] font-bold leading-[1.35] tracking-ja text-gray-900 md:text-[40px]">
-                                    車検のご予約
+                                    車検・12ヶ月点検のご予約
                                 </h1>
                                 <p className="mt-4 text-[15px] leading-loose text-gray-700 md:text-base">
                                     完全予約制で、1日3台までお受けしています。下のカレンダーでご希望の日付を選んでください。

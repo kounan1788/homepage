@@ -69,7 +69,7 @@ export default function ShakenReserveEntry() {
                 <div className="relative grid gap-6 rounded-2xl border-2 border-teal-700 bg-mint-50 p-5 transition-colors duration-200 hover:bg-mint-100 md:grid-cols-[1fr_auto] md:items-end md:gap-x-10 md:p-8">
                     <div>
                         <h2 className="text-[24px] font-bold leading-tight text-gray-900 md:text-[30px]">
-                            車検のご予約
+                            車検・12ヶ月点検のご予約
                         </h2>
                         <p className="mt-3 max-w-xl text-base leading-relaxed text-gray-700">
                             {showStrip
@@ -83,7 +83,10 @@ export default function ShakenReserveEntry() {
                         href="/shaken/reserve"
                         className="group order-last flex min-h-16 items-center justify-between gap-6 rounded-xl bg-teal-700 px-6 py-4 text-lg font-bold text-white transition-[background-color,transform] duration-200 after:absolute after:inset-0 after:rounded-2xl after:content-[''] hover:bg-teal-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-700/40 active:scale-[0.98] md:order-none md:min-w-[320px]"
                     >
-                        車検の予約はこちらから
+                        {/* スマホで2行になるとき「こちらから」の途中で折り返さない */}
+                        <span>
+                            車検・点検の予約は<span className="whitespace-nowrap">こちらから</span>
+                        </span>
                         <ArrowRight className="transition-transform duration-200 group-hover:translate-x-1" />
                     </Link>
 

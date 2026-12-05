@@ -421,7 +421,10 @@ function buildMessage_(target) {
         (carLines.length > 0 ? '■ ' + carLines.join('／') + '\n' : '') +
         '\n' +
         '今ご予約いただくと「早期予約割引 2,200円」が適用されます（満了日の2ヶ月前までのご予約）。\n' +
-        'ご予約・ご相談は、このLINEへのご返信またはお電話で承ります。\n' +
+        '\n' +
+        '【ご予約・ご相談】\n' +
+        'https://www.kounan-auto.jp/shaken/reserve\n' +
+        'または、このLINEへのご返信またはお電話で承ります。\n' +
         '\n' +
         '■ お電話\n' +
         '076-268-1788\n' +
