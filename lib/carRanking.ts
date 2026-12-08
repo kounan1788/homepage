@@ -27,7 +27,7 @@ export interface RankingItem {
 }
 
 /** 集計月。見出しのラベルと注記に使う */
-export const rankingMonth = '2026年10月';
+export const rankingMonth = '2026年11月';
 
 /**
  * 集計月が基準日から2か月以上古いかを返す。
@@ -44,38 +44,38 @@ export function isRankingStale(now: Date = new Date()): boolean {
 
 /** 軽自動車 1〜15位（出典：全国軽自動車協会連合会） */
 export const keiRanking: RankingItem[] = [
-    { name: 'N-BOX', maker: 'ホンダ', units: 14832, route: '/kcar/nbox' },
-    { name: 'スペーシア', maker: 'スズキ', units: 13474, route: '/kcar/spacia' },
-    { name: 'タント', maker: 'ダイハツ', units: 12361, route: '/kcar/tantocustom' },
-    { name: 'ムーヴ', maker: 'ダイハツ', units: 11713 },
-    { name: 'ハスラー', maker: 'スズキ', units: 7201, route: '/kcar/hustler' },
-    { name: 'ルークス', maker: '日産', units: 5663 },
-    { name: 'ミラ', maker: 'ダイハツ', units: 5160 },
-    { name: 'タフト', maker: 'ダイハツ', units: 4322 },
-    { name: 'ワゴンR', maker: 'スズキ', units: 4227 },
-    { name: 'デリカミニ／eK', maker: '三菱', units: 3877, route: '/kcar/delicamini' },
-    { name: 'アルト', maker: 'スズキ', units: 3700 },
-    { name: 'ジムニー', maker: 'スズキ', units: 2824, route: '/kcar/jimny' },
-    { name: 'デイズ', maker: '日産', units: 2370 },
-    { name: 'エブリイワゴン', maker: 'スズキ', units: 2018 },
-    { name: 'N-ONE', maker: 'ホンダ', units: 1435 },
+    { name: 'N-BOX', maker: 'ホンダ', units: 13460, route: '/kcar/nbox' },
+    { name: 'スペーシア', maker: 'スズキ', units: 12813, route: '/kcar/spacia' },
+    { name: 'ムーヴ', maker: 'ダイハツ', units: 11547 },
+    { name: 'タント', maker: 'ダイハツ', units: 11341, route: '/kcar/tantocustom' },
+    { name: 'ハスラー', maker: 'スズキ', units: 6576, route: '/kcar/hustler' },
+    { name: 'ルークス', maker: '日産', units: 5216 },
+    { name: 'ミラ', maker: 'ダイハツ', units: 5182 },
+    { name: 'タフト', maker: 'ダイハツ', units: 4051 },
+    { name: 'デリカミニ／eK', maker: '三菱', units: 3678, route: '/kcar/delicamini' },
+    { name: 'ワゴンR', maker: 'スズキ', units: 3640 },
+    { name: 'アルト', maker: 'スズキ', units: 3334 },
+    { name: 'ジムニー', maker: 'スズキ', units: 2540, route: '/kcar/jimny' },
+    { name: 'e SKY', maker: 'スズキ', units: 2522 },
+    { name: 'デイズ', maker: '日産', units: 2485 },
+    { name: 'エブリイワゴン', maker: 'スズキ', units: 2090 },
 ];
 
 /** 乗用車 1〜15位（出典：日本自動車販売協会連合会／軽自動車・海外ブランド車を除く） */
 export const registeredRanking: RankingItem[] = [
-    { name: 'ヤリス', maker: 'トヨタ', units: 15157 },
-    { name: 'シエンタ', maker: 'トヨタ', units: 10730 },
-    { name: 'カローラ', maker: 'トヨタ', units: 10551 },
-    { name: 'フリード', maker: 'ホンダ', units: 8634 },
-    { name: 'ヴォクシー', maker: 'トヨタ', units: 7914, route: '/minivan/voxy' },
-    { name: 'ルーミー', maker: 'トヨタ', units: 7755 },
-    { name: 'ジムニー', maker: 'スズキ', units: 7231, route: '/suv/jimnysierra' },
-    { name: 'アルファード', maker: 'トヨタ', units: 7224, route: '/minivan/alphard' },
-    { name: 'ランドクルーザー', maker: 'トヨタ', units: 7154, route: '/suv/landcruiser' },
-    { name: 'ヴェゼル', maker: 'ホンダ', units: 6530, route: '/suv/vezel' },
-    { name: 'ノア', maker: 'トヨタ', units: 6304, route: '/minivan/noah' },
-    { name: 'ステップワゴン', maker: 'ホンダ', units: 5708 },
-    { name: 'アクア', maker: 'トヨタ', units: 5651 },
-    { name: 'フォレスター', maker: 'SUBARU', units: 5315 },
-    { name: 'RAV4', maker: 'トヨタ', units: 5296, route: '/suv/rav4' },
+    { name: 'ヤリス', maker: 'トヨタ', units: 14102 },
+    { name: 'カローラ', maker: 'トヨタ', units: 9694 },
+    { name: 'シエンタ', maker: 'トヨタ', units: 8956 },
+    { name: 'ルーミー', maker: 'トヨタ', units: 8324 },
+    { name: 'ヴォクシー', maker: 'トヨタ', units: 7754, route: '/minivan/voxy' },
+    { name: 'フリード', maker: 'ホンダ', units: 7643 },
+    { name: 'ジムニー', maker: 'スズキ', units: 6770, route: '/suv/jimnysierra' },
+    { name: 'ノア', maker: 'トヨタ', units: 6143, route: '/minivan/noah' },
+    { name: 'アルファード', maker: 'トヨタ', units: 5850, route: '/minivan/alphard' },
+    { name: 'ランドクルーザー', maker: 'トヨタ', units: 5482, route: '/suv/landcruiser' },
+    { name: 'アクア', maker: 'トヨタ', units: 5250 },
+    { name: 'ステップワゴン', maker: 'ホンダ', units: 4917 },
+    { name: 'ヴェゼル', maker: 'ホンダ', units: 4450, route: '/suv/vezel' },
+    { name: 'フォレスター', maker: 'SUBARU', units: 4424 },
+    { name: 'ノート', maker: '日産', units: 4299 },
 ];
