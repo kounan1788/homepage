@@ -7,8 +7,8 @@ import BookingFormLoader from './BookingFormLoader';
 
 export const metadata: Metadata = {
     // 共通テンプレートを付けない完全なtitle（社名の二重表示を防ぐ）
-    title: { absolute: 'LINEで車検予約｜港南自動車サービス（金沢市）' },
-    description: '車検のご予約をLINEで申し込めます。金沢市の港南自動車サービス。',
+    title: { absolute: 'LINEで車検・12ヶ月点検の予約｜港南自動車サービス（金沢市）' },
+    description: '車検・12ヶ月点検のご予約をLINEで申し込めます。金沢市の港南自動車サービス。',
     alternates: {
         canonical: '/shaken-booking',
     },
@@ -38,7 +38,7 @@ export default function Page() {
                     items={[
                         { name: 'ホーム', href: '/' },
                         { name: '車検', href: '/shaken' },
-                        { name: 'LINEで車検予約', href: '/shaken-booking' },
+                        { name: 'LINEで車検・12ヶ月点検の予約', href: '/shaken-booking' },
                     ]}
                 />
 
@@ -47,11 +47,11 @@ export default function Page() {
                     <div className="container">
                         <div className="max-w-2xl">
                             <h1 className="text-[28px] font-bold leading-[1.35] tracking-ja text-gray-900 md:text-[40px]">
-                                LINEで車検を予約する
+                                LINEで車検・12ヶ月点検を予約する
                             </h1>
 
                             <p className="mt-5 text-[15px] leading-loose text-gray-700 md:text-base">
-                                お電話をしなくても、LINEで車検のご予約を申し込めます。お申し込みの時点ではまだ確定していません。当店からLINEで確定のご連絡をします。
+                                お電話をしなくても、LINEで車検・12ヶ月点検のご予約を申し込めます。お申し込みの時点ではまだ確定していません。当店からLINEで確定のご連絡をします。
                             </p>
 
                             {/* 申込から確定までの3段階 */}

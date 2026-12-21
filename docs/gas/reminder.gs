@@ -124,6 +124,7 @@ const BOOKING_COL = {
     remindedDate: 13, // 通知した確定日（同じ確定日に二度送らないための印）
     result: 14, // 送信結果
     memo: 15, // 備考
+    service: 16, // ご予約の内容（車検／12ヶ月点検）。既存の列をずらさないよう末尾に足した
 };
 
 const BOOKING_HEADERS = [
@@ -142,7 +143,20 @@ const BOOKING_HEADERS = [
     '通知した確定日',
     '送信結果',
     '備考',
+    'ご予約の内容',
 ];
+
+/** 予約できる内容。サイト側（lib/shakenBooking/booking.ts の BOOKING_SERVICES）と同じ言葉にそろえる */
+const BOOKING_SERVICES = ['車検', '12ヶ月点検'];
+
+/**
+ * ご予約の内容を読む。空や想定外の値は「車検」とみなす。
+ * 列を足す前の行や、項目を送らない古いサイトからの申込はすべて車検だったため。
+ */
+function toBookingService_(value) {
+    const text = String(value || '').trim();
+    return BOOKING_SERVICES.indexOf(text) >= 0 ? text : '車検';
+}
 
 /** 受付番号の通し番号を保存するスクリプトプロパティの名前 */
 const BOOKING_SEQ_KEY = 'BOOKING_SEQ';
@@ -563,6 +577,7 @@ function handleBookingPost_(body) {
     const secondChoice = toYmd_(body.secondChoice);
 
     const booking = {
+        service: toBookingService_(body.service),
         firstChoice: firstChoice,
         secondChoice: secondChoice,
         name: String(body.displayName || '').trim(),
@@ -592,6 +607,7 @@ function handleBookingPost_(body) {
             '',
             '',
             '',
+            booking.service,
         ]);
     } finally {
         lock.releaseLock();
@@ -629,7 +645,9 @@ function safeCell_(text) {
 /** 申込があったことを店舗へ知らせるメール */
 function sendBookingRequestMail_(booking) {
     const subject =
-        '【車検予約の申込】' +
+        '【' +
+        booking.service +
+        '予約の申込】' +
         booking.bookingNumber +
         ' ' +
         (booking.name || '（氏名なし）') +
@@ -637,9 +655,10 @@ function sendBookingRequestMail_(booking) {
         formatJapaneseDateWithWeekday_(booking.firstChoice);
 
     const body = [
-        '車検予約の申込がありました。まだ確定していません。',
+        booking.service + '予約の申込がありました。まだ確定していません。',
         '',
         '■ 受付番号：' + booking.bookingNumber,
+        '■ ご予約の内容：' + booking.service,
         '■ 第1希望：' + formatJapaneseDateWithWeekday_(booking.firstChoice),
         '■ 第2希望：' + (booking.secondChoice ? formatJapaneseDateWithWeekday_(booking.secondChoice) : 'なし'),
         '■ お名前：' + (booking.name || '未記入'),
@@ -715,6 +734,7 @@ function bookingDailyCheck() {
             userId: String(row[BOOKING_COL.userId - 1] || '').trim(),
             name: String(row[BOOKING_COL.name - 1] || '').trim(),
             carModel: String(row[BOOKING_COL.carModel - 1] || '').trim(),
+            service: toBookingService_(row[BOOKING_COL.service - 1]),
             confirmedDate: confirmedDate,
             visitTime: formatVisitTime_(row[BOOKING_COL.visitTime - 1]),
         });
@@ -788,6 +808,17 @@ function bookingDailyCheck() {
  */
 function buildBookingReminderMessage_(target) {
     const honorific = target.name ? target.name + '様' : 'お客様';
+    const service = toBookingService_(target.service);
+    // 持ち物はご予約の内容で変える（12ヶ月点検は法定費用などが要らない）
+    const belongings =
+        service === '12ヶ月点検'
+            ? '・車検証\n' + '・点検整備記録簿（お持ちの場合）\n'
+            : '・車検証\n' +
+              '・自賠責保険証明書\n' +
+              '・自動車税（種別割）納税証明書（お持ちの場合）\n' +
+              '・法定費用(料金はHPを確認して下さい。)\n' +
+              // URLは括弧や文字と続けるとLINEでリンクにならないことがあるため、行を分ける
+              '　https://www.kounan-auto.jp/shaken\n';
     return (
         honorific +
         '\n' +
@@ -795,15 +826,12 @@ function buildBookingReminderMessage_(target) {
         '明日 ' +
         formatJapaneseDateWithWeekday_(target.confirmedDate) +
         (target.visitTime ? ' ' + target.visitTime : '') +
-        ' は車検のご予約日です。\n' +
+        ' は' +
+        service +
+        'のご予約日です。\n' +
         '\n' +
         '■ お持ちいただくもの\n' +
-        '・車検証\n' +
-        '・自賠責保険証明書\n' +
-        '・自動車税（種別割）納税証明書（お持ちの場合）\n' +
-        '・法定費用(料金はHPを確認して下さい。)\n' +
-        // URLは括弧や文字と続けるとLINEでリンクにならないことがあるため、行を分ける
-        '　https://www.kounan-auto.jp/shaken\n' +
+        belongings +
         '\n' +
         'ご都合が悪くなった場合は、このLINEへのご返信またはお電話でご連絡ください。\n' +
         '■ お電話 076-268-1788（平日 9:00〜18:00 ／ 土曜 9:00〜17:00）'
@@ -832,6 +860,7 @@ function describeBookingTarget_(target) {
     return [
         '・' + (target.name || '（氏名なし）') + '様（受付番号 ' + (target.bookingNumber || '不明') + '）',
         '  確定日：' + formatJapaneseDateWithWeekday_(target.confirmedDate) + (target.visitTime ? ' ' + target.visitTime : ''),
+        '  ご予約の内容：' + toBookingService_(target.service),
         '  車種：' + (target.carModel || '未記入'),
         '  userId：' + target.userId,
     ].join('\n');

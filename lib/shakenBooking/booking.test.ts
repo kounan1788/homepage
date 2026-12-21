@@ -20,7 +20,13 @@ const days: AvailabilityDay[] = [
     { date: '2026-11-30', status: 'available', reason: 'sheet' },
 ];
 const TODAY = '2026-11-25';
-const valid = { firstChoice: '2026-11-26', displayName: '港南 太郎', carModel: 'N-BOX', consent: true };
+const valid = {
+    service: '車検' as const,
+    firstChoice: '2026-11-26',
+    displayName: '港南 太郎',
+    carModel: 'N-BOX',
+    consent: true,
+};
 
 describe('getBookableDates', () => {
     it('明日以降の〇だけを返す', () => {
@@ -64,6 +70,7 @@ describe('validateBookingInput', () => {
         expect(result).toEqual({
             ok: true,
             value: {
+                service: '車検',
                 firstChoice: '2026-11-26',
                 secondChoice: '',
                 displayName: '港南 太郎',
@@ -72,6 +79,13 @@ describe('validateBookingInput', () => {
                 note: '',
             },
         });
+    });
+
+    it('ご予約の内容は車検か12ヶ月点検だけを通す', () => {
+        const result = validateBookingInput({ ...valid, service: '12ヶ月点検' }, ['2026-11-26']);
+        expect(result.ok && result.value.service).toBe('12ヶ月点検');
+        expect(validateBookingInput({ ...valid, service: '' }, ['2026-11-26']).ok).toBe(false);
+        expect(validateBookingInput({ ...valid, service: 'オイル交換' }, ['2026-11-26']).ok).toBe(false);
     });
 
     it('同意なしは拒否', () => {
@@ -138,6 +152,18 @@ describe('buildBookingMessage', () => {
         expect(text).toContain('車種：N-BOX（ナンバー 12-34）');
         expect(text).toContain('まだ予約は確定していません');
         expect(text).toContain('このまま送信してください');
+    });
+
+    it('12ヶ月点検なら見出しが点検の申込になる', () => {
+        const text = buildBookingMessage({
+            ...valid,
+            service: '12ヶ月点検',
+            secondChoice: '',
+            plateLast4: '',
+            note: '',
+            bookingNumber: 'B-0002',
+        });
+        expect(text).toContain('【12ヶ月点検予約の申込】受付番号 B-0002');
     });
 
     it('第2希望・ナンバー・ご連絡事項が空なら行ごと出さない', () => {

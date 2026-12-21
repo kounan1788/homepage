@@ -8,6 +8,7 @@ import ArrowRight from '@/components/ArrowRight';
 import { requestShakenBooking } from '@/app/actions/requestShakenBooking';
 import { LINE_URL, TEL } from '@/lib/chatFlow';
 import {
+    BOOKING_SERVICES,
     buildBookingMessage,
     buildOaMessageUrl,
     formatDateWithWeekday,
@@ -15,6 +16,7 @@ import {
     pickInitialDate,
     requestedDateNotice,
     validateBookingInput,
+    type BookingService,
     type ValidBooking,
 } from '@/lib/shakenBooking/booking';
 import { formatPlateNumber } from '@/lib/plateNumber';
@@ -25,7 +27,7 @@ import { cn } from '@/lib/utils';
 import BookingDone from './BookingDone';
 
 /**
- * 車検のLINE予約フォーム（LIFF）。
+ * 車検・12ヶ月点検のLINE予約フォーム（LIFF）。
  *
  * LIFFの初期化はブラウザでしか動かないため、page.tsx から ssr: false の dynamic import で読み込む。
  * 申し込むとサーバーがシートに記録して受付番号を返す。
@@ -98,6 +100,8 @@ function Guide({ title, children }: { title: string; children: React.ReactNode }
 export default function BookingForm() {
     const [stage, setStage] = useState<Stage>('loading');
     const [bookable, setBookable] = useState<string[]>([]);
+    /** ご予約の内容。思い込みで違う方が送られないよう、初期値は選ばない */
+    const [service, setService] = useState<BookingService | ''>('');
     const [firstChoice, setFirstChoice] = useState('');
     const [secondChoice, setSecondChoice] = useState('');
     const [name, setName] = useState('');
@@ -183,7 +187,7 @@ export default function BookingForm() {
         // 二重送信の防止（送信中と、申込が済んだあと）
         if (isSubmitting || result) return;
 
-        const input = { firstChoice, secondChoice, displayName: name, carModel, plateLast4, note, consent };
+        const input = { service, firstChoice, secondChoice, displayName: name, carModel, plateLast4, note, consent };
         // サーバーと同じ判定を先にブラウザで行い、すぐに直せるようにする
         const validation = validateBookingInput(input, bookable);
         if (!validation.ok) {
@@ -248,7 +252,7 @@ export default function BookingForm() {
             <div className="grid gap-4">
                 <Guide title="スマートフォンのLINEからお申し込みください">
                     <p>
-                        LINEでの車検予約は、スマートフォンのLINEアプリからご利用いただけます。スマートフォンで次のURLを開いてください。
+                        LINEでの車検・12ヶ月点検のご予約は、スマートフォンのLINEアプリからご利用いただけます。スマートフォンで次のURLを開いてください。
                     </p>
                     <p className="u-num mt-3 break-all rounded-lg bg-white px-4 py-3 font-bold text-gray-900">
                         https://liff.line.me/{liffId}
@@ -321,6 +325,33 @@ export default function BookingForm() {
                     {dateNotice}
                 </p>
             )}
+
+            {/* ご予約の内容（点検・整備予約フォームの作業選びと同じ見た目） */}
+            <fieldset>
+                <legend className={cn(labelClass, 'mb-2')}>
+                    ご予約の内容
+                    <RequiredChip />
+                </legend>
+                <div className="grid grid-cols-2 gap-3">
+                    {BOOKING_SERVICES.map((item) => (
+                        <label
+                            key={item}
+                            className="flex cursor-pointer items-center gap-3 rounded-xl border border-gray-300 bg-white px-4 py-3.5 text-[15px] font-bold text-gray-900 transition-colors hover:bg-gray-50 has-[:checked]:border-teal-700 has-[:checked]:bg-teal-50"
+                        >
+                            <input
+                                className="size-4 shrink-0 cursor-pointer accent-teal-700"
+                                type="radio"
+                                name="service"
+                                value={item}
+                                checked={service === item}
+                                onChange={() => setService(item)}
+                                required
+                            />
+                            {item}
+                        </label>
+                    ))}
+                </div>
+            </fieldset>
 
             <div className="grid gap-6 md:grid-cols-2">
                 <div className="space-y-2">
@@ -447,11 +478,12 @@ export default function BookingForm() {
             </div>
 
             {/* LINEで送っていただく内容のプレビュー。完了画面で初めて見る内容をなくすため、入力に合わせて更新する */}
-            {firstChoice && (
+            {service && firstChoice && (
                 <div className="space-y-2">
                     <p className="text-sm font-bold text-gray-900">LINEで送る内容</p>
                     <p className="whitespace-pre-wrap break-words rounded-xl border border-gray-300 bg-white px-4 py-3 text-[13px] leading-[1.6] text-gray-800">
                         {buildBookingMessage({
+                            service,
                             firstChoice,
                             secondChoice,
                             displayName: name.trim() || '（お名前）',
@@ -480,7 +512,7 @@ export default function BookingForm() {
                     <Link href="/privacy" className="font-bold text-teal-700 underline">
                         個人情報の取り扱い
                     </Link>
-                    に同意します（お預かりした内容は、車検のご予約の受付とご連絡にのみ使用します）
+                    に同意します（お預かりした内容は、ご予約の受付とご連絡にのみ使用します）
                     <span className="u-chip ml-2 bg-red-50 py-1 text-red-700">必須</span>
                 </span>
             </label>

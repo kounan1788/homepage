@@ -1,5 +1,5 @@
 /**
- * 車検のLINE予約で使う、画面とサーバーの両方で共通の処理。
+ * 車検・12ヶ月点検のLINE予約で使う、画面とサーバーの両方で共通の処理。
  * - 選べる日の判定
  * - 入力の検証
  * - トークに送ってもらう申込文と、そのURL
@@ -13,8 +13,16 @@ import type { AvailabilityDay } from '@/lib/shakenCalendar/availability';
 import { dayOfWeek, isValidYmd, parseDateStr } from '@/lib/shakenCalendar/dateUtils';
 import { BOOKING_LIMITS } from './config';
 
+/** 予約できる内容。申込文・シート・店舗へのメールにこの言葉がそのまま入る */
+export const BOOKING_SERVICES = ['車検', '12ヶ月点検'] as const;
+
+/** ご予約の内容（車検か12ヶ月点検か） */
+export type BookingService = (typeof BOOKING_SERVICES)[number];
+
 /** フォームから届く値（検証前） */
 export type ShakenBookingInput = {
+    /** ご予約の内容（必須・BOOKING_SERVICES のどれか） */
+    service: string;
     /** 第1希望日（yyyy-mm-dd・必須） */
     firstChoice: string;
     /** 第2希望日（yyyy-mm-dd・任意） */
@@ -33,6 +41,7 @@ export type ShakenBookingInput = {
 
 /** 検証済みの値。任意項目は未入力なら空文字 */
 export type ValidBooking = {
+    service: BookingService;
     firstChoice: string;
     secondChoice: string;
     displayName: string;
@@ -88,6 +97,7 @@ export function validateBookingInput(
     input: ShakenBookingInput,
     bookable: string[]
 ): { ok: true; value: ValidBooking } | { ok: false; error: string } {
+    const service = BOOKING_SERVICES.find((item) => item === clean(input.service));
     const firstChoice = clean(input.firstChoice);
     const secondChoice = clean(input.secondChoice);
     const displayName = clean(input.displayName);
@@ -97,6 +107,10 @@ export function validateBookingInput(
 
     if (input.consent !== true) {
         return { ok: false, error: '個人情報の取り扱いへの同意が必要です。' };
+    }
+
+    if (!service) {
+        return { ok: false, error: 'ご予約の内容（車検・12ヶ月点検）を選んでください。' };
     }
 
     if (!bookable.includes(firstChoice)) {
@@ -141,7 +155,7 @@ export function validateBookingInput(
         return { ok: false, error: `ご連絡事項が長すぎます（${BOOKING_LIMITS.note}文字以内）。` };
     }
 
-    return { ok: true, value: { firstChoice, secondChoice, displayName, carModel, plateLast4, note } };
+    return { ok: true, value: { service, firstChoice, secondChoice, displayName, carModel, plateLast4, note } };
 }
 
 /** yyyy-mm-dd を「12月10日（木）」の形にする */
@@ -157,7 +171,7 @@ export function formatDateWithWeekday(ymd: string): string {
  */
 export function buildBookingMessage(booking: ValidBooking & { bookingNumber: string }): string {
     const lines = [
-        `【車検予約の申込】受付番号 ${booking.bookingNumber}`,
+        `【${booking.service}予約の申込】受付番号 ${booking.bookingNumber}`,
         `第1希望：${formatDateWithWeekday(booking.firstChoice)}`,
     ];
     if (booking.secondChoice) lines.push(`第2希望：${formatDateWithWeekday(booking.secondChoice)}`);

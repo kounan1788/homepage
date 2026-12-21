@@ -37,6 +37,7 @@ function availability(status: AvailabilityStatus, source: AvailabilityResponse['
 
 const form = {
     idToken: 'token',
+    service: '12ヶ月点検',
     firstChoice: '2026-11-26',
     secondChoice: '2026-11-30',
     displayName: '港南 太郎',
@@ -102,6 +103,7 @@ describe('requestShakenBooking', () => {
             secret: 'secret',
             type: 'booking',
             userId: USER_ID,
+            service: '12ヶ月点検',
             firstChoice: '2026-11-26',
             secondChoice: '2026-11-30',
             displayName: '港南 太郎',
